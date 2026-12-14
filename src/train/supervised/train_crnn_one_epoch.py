@@ -1,5 +1,6 @@
 import torch
 import editdistance
+from tqdm import tqdm
 
 from src.data.text.best_path_ctc import ctc_best_path_one
 from src.models.losses.center_loss_fct import compute_center_loss_k1, groupe_features_per_class
@@ -29,7 +30,8 @@ def train_crnn_one_epoch(args,
         model.features.features.eval()
         print("No grades for encoder")
 
-    for index_batch, batch_data in enumerate(training_loader):
+    progress_bar = tqdm(training_loader, desc="Train", unit="batch", dynamic_ncols=True)
+    for index_batch, batch_data in enumerate(progress_bar):
         optimizer.zero_grad()
 
         x = batch_data["imgs"].to(device)
@@ -100,6 +102,11 @@ def train_crnn_one_epoch(args,
         loss.backward()
 
         optimizer.step()
+
+        postfix = {"loss": f"{loss_enc_main_epoch / (index_batch + 1):.4f}"}
+        if apply_center_loss:
+            postfix["reg"] = f"{loss_reg_epoch / (index_batch + 1):.4f}"
+        progress_bar.set_postfix(postfix)
 
     loss_enc_main_epoch /= (index_batch + 1)
     loss_enc_shortcut_epoch /= (index_batch + 1)

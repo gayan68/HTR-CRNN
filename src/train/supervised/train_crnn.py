@@ -129,7 +129,7 @@ def main():
                           apply_noise=1,
                           is_trainset=True)
     print('Nb samples train {}:'.format(len(train_db)))
-    train_dataloader = DataLoader(train_db, num_workers=args.num_workers, batch_size=args.batch_size, pin_memory=True,
+    train_dataloader = DataLoader(train_db, num_workers=args.num_workers, batch_size=args.batch_size, pin_memory=(device.type == "cuda"),
                                   collate_fn=collate_fn, shuffle=True)
 
 
@@ -145,7 +145,7 @@ def main():
                         char_dict)
     print('Nb samples val {}:'.format(len(val_db)))
 
-    val_dataloader = DataLoader(val_db, num_workers=args.num_workers, batch_size=args.batch_size, pin_memory=True,
+    val_dataloader = DataLoader(val_db, num_workers=args.num_workers, batch_size=args.batch_size, pin_memory=(device.type == "cuda"),
                                 collate_fn=collate_fn, shuffle=False)
 
 
@@ -162,7 +162,7 @@ def main():
 
     print('Nb samples test {}:'.format(len(test_db)))
 
-    test_dataloader = DataLoader(test_db, num_workers=args.num_workers, batch_size=args.batch_size, pin_memory=True,
+    test_dataloader = DataLoader(test_db, num_workers=args.num_workers, batch_size=args.batch_size, pin_memory=(device.type == "cuda"),
                                     collate_fn=collate_fn, shuffle=False)
 
     ### --- Initialize Wandb ---

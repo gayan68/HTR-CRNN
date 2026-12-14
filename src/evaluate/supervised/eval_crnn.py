@@ -96,7 +96,7 @@ def main():
     print(f"Nb samples {args.split}: {len(eval_db)}")
 
     collate_fn = CollateImageLabelHTR(imgs_pad_value=[0], pad_txt=CTC_PAD).collate_fn
-    eval_dataloader = DataLoader(eval_db, num_workers=args.num_workers, batch_size=args.batch_size, pin_memory=True,
+    eval_dataloader = DataLoader(eval_db, num_workers=args.num_workers, batch_size=args.batch_size, pin_memory=(device.type == "cuda"),
                                  collate_fn=collate_fn, shuffle=False)
 
     ctc_loss_fn = torch.nn.CTCLoss(zero_infinity=True, reduction="mean")
