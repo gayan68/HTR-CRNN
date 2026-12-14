@@ -1,0 +1,14 @@
+# Direct project dependencies for CRNN training and validation.
+# Python 3.11.8; PyTorch CUDA runtime 12.4.
+# Install the CUDA 12.4 torch wheel first (see README.md).
+# Transitive dependencies are resolved by pip; this is not a full environment lock.
+
+torch==2.6.0+cu124
+numpy==2.2.3
+pillow==10.4.0
+opencv-python-headless==4.11.0.86
+scikit-image==0.25.2
+albumentations==1.4.8
+editdistance==0.8.1
+lmdb==1.7.5
+wandb==0.19.3

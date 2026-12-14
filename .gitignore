@@ -1,0 +1,12 @@
+# Default ignored files
+/shelf/
+/workspace.xml
+/venv/
+/models_train/
+/src/train/wandb/
+/__pycache__/
+__pycache__/
+*.pyc
+.idea/
+*.pt
+outputs
