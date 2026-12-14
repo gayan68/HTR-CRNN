@@ -54,8 +54,8 @@ Run from the repository root. The first positional argument is the output **dire
 
 ```bash
 python -u src/train/supervised/train_crnn.py \
-    "../../logs/CRNN/CRNN-041_run1" \
-    --dataset_path "../../DATASETS/IAM/polygon_lines_dataset1" \
+    "../../logs/CRNN/CRNN-044_run1" \
+    --dataset_path "../../DATASETS/Bentham/polygon_lines_dataset1" \
     --dataset_type lmdb \
     --charset "charset2.txt" \
     --batch_size 32 \
@@ -78,8 +78,8 @@ python -u src/train/supervised/train_crnn.py \
 
 ```bash
 python -u src/evaluate/supervised/eval_crnn.py \
-    --path_model "../../logs/CRNN/CRNN-041_run1/crnn_best.torch" \
-    --dataset_path "../../DATASETS/IAM/polygon_lines_dataset1" \
+    --path_model "../../logs/CRNN/CRNN-044_run1/crnn_best.torch" \
+    --dataset_path "../../DATASETS/Bentham/polygon_lines_dataset1" \
     --dataset_type lmdb \
     --charset "charset2.txt" \
     --split test \
