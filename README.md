@@ -86,3 +86,17 @@ The recognizer builds on [HTR best practices](https://github.com/georgeretsi/HTR
   organization={Springer}
 }
 ```
+
+The optional center-loss regularization (`--use_regularization 1`) follows [Applying Center Loss to Neural Networks for Sequence Prediction](https://ieeexplore.ieee.org/abstract/document/11227321).
+
+```bibtex
+@inproceedings{corbille2025centerloss,
+  title={Applying Center Loss to Neural Networks for Sequence Prediction: A Study for Handwriting Recognition},
+  author={Corbill{\'e}, Simon and Barney Smith, Elisa H.},
+  booktitle={2025 International Joint Conference on Neural Networks (IJCNN)},
+  pages={1--7},
+  year={2025},
+  organization={IEEE},
+  doi={10.1109/IJCNN64981.2025.11227321}
+}
+```
