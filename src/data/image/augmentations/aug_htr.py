@@ -1,3 +1,11 @@
+import os
+import warnings
+
+# Skip albumentations' online version check at import (one per DataLoader worker)
+os.environ.setdefault("NO_ALBUMENTATIONS_UPDATE", "1")
+# Harmless pydantic warnings triggered by albumentations' field definitions
+warnings.filterwarnings("ignore", message=r"The '\w+' attribute with value .* was provided to the `Field\(\)` function")
+
 import albumentations as A
 
 
