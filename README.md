@@ -72,6 +72,29 @@ python -u src/train/supervised/train_crnn.py \
     --model_type "crnn"
 ```
 
+## Evaluation
+
+`src/evaluate/supervised/eval_crnn.py` evaluates a trained checkpoint on one split and prints the CER and WER of the main head. Use the same `--charset`, image size, padding and `--model_type` as for training.
+
+```bash
+python -u src/evaluate/supervised/eval_crnn.py \
+    --path_model "../../logs/CRNN/CRNN-041_run1/crnn_best.torch" \
+    --dataset_path "../../DATASETS/IAM/polygon_lines_dataset1" \
+    --dataset_type lmdb \
+    --charset "charset2.txt" \
+    --split test \
+    --batch_size 32 \
+    --num_workers 4 \
+    --height_max 160 \
+    --width_max 1570 \
+    --pad_left 64 \
+    --pad_right 64 \
+    --model_type "crnn" \
+    --results_log "../../logs/CRNN/results.txt"
+```
+
+`--split` is the sub-folder of `--dataset_path` to evaluate (`test`, `val`, ...). `--results_log` is optional; when given, one line per run is appended with the checkpoint, data folder, CER and WER.
+
 ## Acknowledgement
 
 The recognizer builds on [HTR best practices](https://github.com/georgeretsi/HTR-best-practices/).

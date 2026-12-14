@@ -364,8 +364,6 @@ for epoch in range(0, args.nb_epochs_max):
         torch.save(optimizer.state_dict(), path_save_optimizer_last)
         if args.wandb:
             wandb.log({"Early Stopping at": epoch, "Best Epoch": best_epoch })
-            if args.test_data_exist != 1:
-                wandb.finish()
         break
 
 
@@ -391,72 +389,80 @@ print_summary += "\n"
 metrics_test_last = MetricLossCERWER("All Tests last")
 metrics_test_best = MetricLossCERWER("All Tests best")
 
+final_test_cer = None   # last model on test
+best_val_cer = None     # best model (selected on val) on val
+best_test_cer = None    # best model (selected on val) on test
+
 if args.test_data_exist == 1:
-    print("--------------Testing-------------------------------")
-    # Load last model -> case multiple test datasets
-    # if os.path.isfile(path_save_model_last):
-    #     load_pretrained_model(args, model_reco, device, print_load_ok=False)
-
-    print()
-    # current_db_name = all_test_dataset[i_db].name_db
-    # print(current_db_name)
-    # print_summary += current_db_name
-    # print_summary += " \n"
-
-    print()
-    print("--------Begin Testing last-----------")
+    print("--------Begin Testing last model-----------")
+    # Model in memory is the last one
     dict_result = evaluate_one_epoch_crnn(args,
-                                            test_dataloader,
-                                        model_reco,
-                                        device,
-                                        char_list,
-                                        char_dict[BLANK_STR_TOKEN],
-                                        ctc_loss_fn)
+                                          test_dataloader,
+                                          model_reco,
+                                          device,
+                                          char_list,
+                                          char_dict[BLANK_STR_TOKEN],
+                                          ctc_loss_fn)
 
     dict_result["metrics_main"].print_cer_wer()
-
     metrics_test_last.add_metric(dict_result["metrics_main"])
-
-    print_summary += "Testing last \n"
-    str_cer_wer = dict_result["metrics_main"].str_cer_wer()
-    print_summary += str_cer_wer + "\n"
     final_test_cer = dict_result["metrics_main"].get_cer()
 
+    print_summary += "Testing last model \n"
+    print_summary += dict_result["metrics_main"].str_cer_wer() + "\n"
 
+# Final results: best model, selected on the validation CER only
+print("--------Load best model (best val cer)-----------")
+if os.path.isfile(path_save_model_best):
+    args.path_model = path_save_model_best
+    load_pretrained_model(args, model_reco, device, print_load_ok=False)
 
-    print("--------Begin Testing best cer val-----------")
-    # Load best model
-    if os.path.isfile(path_save_model_best):
-        args.path_model = path_save_model_best
-        load_pretrained_model(args, model_reco, device, print_load_ok=False)
+print("--------Begin Validation best model-----------")
+dict_result = evaluate_one_epoch_crnn(args,
+                                      val_dataloader,
+                                      model_reco,
+                                      device,
+                                      char_list,
+                                      char_dict[BLANK_STR_TOKEN],
+                                      ctc_loss_fn)
 
+dict_result["metrics_main"].print_cer_wer()
+best_val_cer = dict_result["metrics_main"].get_cer()
+
+print_summary += "\n"
+print_summary += "Validation best model \n"
+print_summary += dict_result["metrics_main"].str_cer_wer() + "\n"
+
+if args.test_data_exist == 1:
+    print("--------Begin Testing best model-----------")
     dict_result = evaluate_one_epoch_crnn(args,
-                                        val_dataloader,
-                                        model_reco,
-                                        device,
-                                        char_list,
-                                        char_dict[BLANK_STR_TOKEN],
-                                        ctc_loss_fn)
+                                          test_dataloader,
+                                          model_reco,
+                                          device,
+                                          char_list,
+                                          char_dict[BLANK_STR_TOKEN],
+                                          ctc_loss_fn)
 
     dict_result["metrics_main"].print_cer_wer()
     metrics_test_best.add_metric(dict_result["metrics_main"])
+    best_test_cer = dict_result["metrics_main"].get_cer()
 
     print_summary += "\n"
-    print_summary += "Testing best val cer \n"
-    str_cer_wer = dict_result["metrics_main"].str_cer_wer()
-    print_summary += str_cer_wer + "\n"
-    final_val_cer = dict_result["metrics_main"].get_cer()
+    print_summary += "Testing best model \n"
+    print_summary += dict_result["metrics_main"].str_cer_wer() + "\n"
 
-if args.wandb :
-    wandb.log({
-        "Final_Val_CER": final_val_cer,
-        "Final_Test_CER": final_test_cer
-        })
+if args.wandb:
+    final_log = {"best_val_CER": best_val_cer}
+    if args.test_data_exist == 1:
+        final_log["best_test_CER"] = best_test_cer
+        final_log["final_test_CER"] = final_test_cer
+    wandb.log(final_log)
     wandb.finish()
 print()
 # for all tests -> norm by all characters
-metrics_test_last.print_cer()
-metrics_test_best.print_cer()
+if args.test_data_exist == 1:
+    metrics_test_last.print_cer()
+    metrics_test_best.print_cer()
 
 print()
 print("Summary:")
