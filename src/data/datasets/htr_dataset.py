@@ -187,10 +187,11 @@ class HTRDataset(_HTRLineDatasetBase):
     """
     Line dataset stored as image files, each with a ground-truth text file of the same name:
 
-        <dir_data>/a01-000u-00.png
-        <dir_data>/a01-000u-00.txt
+        <dir_data>/images/a01-000u-00.png
+        <dir_data>/gt_text/a01-000u-00.txt
 
-    Images are searched recursively in dir_data. The .txt file must sit next to its image.
+    Images are searched recursively in <dir_data>/images; a ground-truth file has the same
+    relative path in <dir_data>/gt_text, with a .txt extension.
     If all_labels (dict: image id -> transcription) is given, it is used instead of the .txt files.
     Images without a transcription are skipped.
     """
@@ -217,9 +218,14 @@ class HTRDataset(_HTRLineDatasetBase):
         self.labels_str = []
         self.id_item = []
 
+        dir_images = os.path.join(dir_data, "images")
+        dir_gt = os.path.join(dir_data, "gt_text")
+        if not os.path.isdir(dir_images):
+            raise FileNotFoundError(f"Image folder not found: {dir_images}")
+
         files_img = []
         for ext in img_extensions:
-            files_img.extend(glob.glob(os.path.join(dir_data, "**", "*." + ext), recursive=True))
+            files_img.extend(glob.glob(os.path.join(dir_images, "**", "*." + ext), recursive=True))
         files_img = sorted(set(files_img))
 
         nb_missing_label = 0
@@ -232,7 +238,8 @@ class HTRDataset(_HTRLineDatasetBase):
                     continue
                 label_str = all_labels[id_file]
             else:
-                path_label = os.path.splitext(one_file)[0] + ".txt"
+                rel_path = os.path.relpath(one_file, dir_images)
+                path_label = os.path.join(dir_gt, os.path.splitext(rel_path)[0] + ".txt")
                 if not os.path.isfile(path_label):
                     nb_missing_label += 1
                     continue

@@ -15,7 +15,7 @@ python -m pip install -r requirements.txt
 
 Prepare line images and their transcriptions as LMDB datasets. The [LMDB Creator notebook](https://github.com/gayan68/ToolBox/blob/main/LMDB_Creator.ipynb) provides a conversion workflow.
 
-The loader, `src/data/datasets/htr_dataset_lmdb.py`, expects this layout for each dataset:
+The loader, `src/data/datasets/htr_dataset.py`, expects this layout for each dataset:
 
 ```text
 DATASETS/
@@ -32,16 +32,18 @@ DATASETS/
 
 Each LMDB contains encoded line images under `image-<id>` and UTF-8 transcriptions under matching `label-<id>` keys.
 
-Alternatively, with `--dataset_type images`, each split folder holds the line images directly (subfolders allowed; png, jpg, jpeg, tif, tiff or bmp), each with a same-name UTF-8 `.txt` ground-truth file:
+Alternatively, with `--dataset_type images`, each split folder has an `images/` folder with the line images (subfolders allowed; png, jpg, jpeg, tif, tiff or bmp) and a `gt_text/` folder with a same-name UTF-8 `.txt` ground-truth file per image:
 
 ```text
 DATASETS/
-└── IAM/
-    └── lines/
+└── Bentham/
+    └── text_lines_dataset1/
         ├── charset2.txt
         ├── train/
-        │   ├── a01-000u-00.png
-        │   └── a01-000u-00.txt
+        │   ├── images/
+        │   │   └── 0001.png
+        │   └── gt_text/
+        │       └── 0001.txt
         ├── val/
         └── test/
 ```
@@ -54,7 +56,7 @@ Run from the repository root. The first positional argument is the output **dire
 
 ```bash
 python -u src/train/supervised/train_crnn.py \
-    "../../logs/CRNN/CRNN-044_run1" \
+    "../../logs/CRNN/CRNN-042_run1" \
     --dataset_path "../../DATASETS/Bentham/polygon_lines_dataset1" \
     --dataset_type lmdb \
     --charset "charset2.txt" \
@@ -78,7 +80,7 @@ python -u src/train/supervised/train_crnn.py \
 
 ```bash
 python -u src/evaluate/supervised/eval_crnn.py \
-    --path_model "../../logs/CRNN/CRNN-044_run1/crnn_best.torch" \
+    --path_model "../../logs/CRNN/CRNN-042_run1/crnn_best.torch" \
     --dataset_path "../../DATASETS/Bentham/polygon_lines_dataset1" \
     --dataset_type lmdb \
     --charset "charset2.txt" \

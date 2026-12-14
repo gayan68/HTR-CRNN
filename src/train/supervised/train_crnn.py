@@ -13,7 +13,7 @@ import torch
 from torch.utils.data import DataLoader
 
 from src.data.collate.collate_batch import CollateImageLabelHTR
-from src.data.datasets.htr_dataset_lmdb import HTRDatasetLMDB, HTRDataset
+from src.data.datasets.htr_dataset import HTRDatasetLMDB, HTRDataset
 from src.data.global_values.text_global_values import CTC_PAD, BLANK_STR_TOKEN
 from src.data.image.augmentations.aug_htr import get_img_data_augmentation_htr
 from src.data.readers.reader_config import read_json_config, read_labels_files, read_json_config_crnn_supervised

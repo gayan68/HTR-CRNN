@@ -21,7 +21,7 @@ import torch
 from torch.utils.data import DataLoader
 
 from src.data.collate.collate_batch import CollateImageLabelHTR
-from src.data.datasets.htr_dataset_lmdb import HTRDatasetLMDB, HTRDataset
+from src.data.datasets.htr_dataset import HTRDatasetLMDB, HTRDataset
 from src.data.global_values.text_global_values import CTC_PAD, BLANK_STR_TOKEN
 from src.data.text.charset_token import CharsetToken
 from src.evaluate.supervised.eval_one_epoch_crnn import evaluate_one_epoch_crnn
