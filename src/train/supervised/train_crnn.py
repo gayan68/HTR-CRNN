@@ -33,7 +33,7 @@ def main():
     # parser.add_argument("config_file")
     parser.add_argument("log_dir")
     parser.add_argument("--dataset_path", default="", type=str)
-    parser.add_argument("--dataset_type", default="lmdb", type=str, choices=["lmdb", "images"],
+    parser.add_argument("--dataset_type", default="images", type=str, choices=["lmdb", "images"],
                         help="lmdb: <split>/lmdb databases; images: line images with a same-name .txt ground-truth file")
 
     parser.add_argument("--charset", default="", type=str)

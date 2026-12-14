@@ -13,26 +13,11 @@ python -m pip install -r requirements.txt
 
 ## Data
 
-Prepare line images and their transcriptions as LMDB datasets. The [LMDB Creator notebook](https://github.com/gayan68/ToolBox/blob/main/LMDB_Creator.ipynb) provides a conversion workflow.
+The loaders are in `src/data/datasets/htr_dataset.py`. Choose one with `--dataset_type` (in both training and evaluation).
 
-The loader, `src/data/datasets/htr_dataset.py`, expects this layout for each dataset:
+### Line images (`--dataset_type images`, default)
 
-```text
-DATASETS/
-└── IAM/
-    └── polygon_lines_dataset1/
-        ├── charset2.txt
-        ├── train/
-        │   └── lmdb/
-        ├── val/
-        │   └── lmdb/
-        └── test/
-            └── lmdb/
-```
-
-Each LMDB contains encoded line images under `image-<id>` and UTF-8 transcriptions under matching `label-<id>` keys.
-
-Alternatively, with `--dataset_type images`, each split folder has an `images/` folder with the line images (subfolders allowed; png, jpg, jpeg, tif, tiff or bmp) and a `gt_text/` folder with a same-name UTF-8 `.txt` ground-truth file per image:
+Each split folder has an `images/` folder with the line images (subfolders allowed; png, jpg, jpeg, tif, tiff or bmp) and a `gt_text/` folder with a same-name UTF-8 `.txt` ground-truth file per image. Images without a ground-truth file are skipped.
 
 ```text
 DATASETS/
@@ -48,6 +33,25 @@ DATASETS/
         └── test/
 ```
 
+### LMDB (`--dataset_type lmdb`)
+
+Each split folder holds an `lmdb/` database with encoded line images under `image-<id>` and UTF-8 transcriptions under matching `label-<id>` keys. The [LMDB Creator notebook](https://github.com/gayan68/ToolBox/blob/main/LMDB_Creator.ipynb) provides a conversion workflow.
+
+```text
+DATASETS/
+└── Bentham/
+    └── polygon_lines_dataset1/
+        ├── charset2.txt
+        ├── train/
+        │   └── lmdb/
+        ├── val/
+        │   └── lmdb/
+        └── test/
+            └── lmdb/
+```
+
+### Charset
+
 `charset2.txt` contains one character per line, including a newline after the final character. `data/charset2.txt` is provided as a reference alphabet.
 
 ## Training
@@ -57,8 +61,8 @@ Run from the repository root. The first positional argument is the output **dire
 ```bash
 python -u src/train/supervised/train_crnn.py \
     "../../logs/CRNN/CRNN-042_run1" \
-    --dataset_path "../../DATASETS/Bentham/polygon_lines_dataset1" \
-    --dataset_type lmdb \
+    --dataset_path "../../DATASETS/Bentham/text_lines_dataset1" \
+    --dataset_type images \
     --charset "charset2.txt" \
     --batch_size 32 \
     --num_workers 4 \
@@ -81,8 +85,8 @@ python -u src/train/supervised/train_crnn.py \
 ```bash
 python -u src/evaluate/supervised/eval_crnn.py \
     --path_model "../../logs/CRNN/CRNN-042_run1/crnn_best.torch" \
-    --dataset_path "../../DATASETS/Bentham/polygon_lines_dataset1" \
-    --dataset_type lmdb \
+    --dataset_path "../../DATASETS/Bentham/text_lines_dataset1" \
+    --dataset_type images \
     --charset "charset2.txt" \
     --split test \
     --batch_size 32 \

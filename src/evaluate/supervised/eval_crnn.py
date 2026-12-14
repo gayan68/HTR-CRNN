@@ -34,7 +34,7 @@ def get_args():
 
     parser.add_argument("--path_model", required=True, type=str, help="Checkpoint file, e.g. crnn_best.torch")
     parser.add_argument("--dataset_path", required=True, type=str)
-    parser.add_argument("--dataset_type", default="lmdb", type=str, choices=["lmdb", "images"],
+    parser.add_argument("--dataset_type", default="images", type=str, choices=["lmdb", "images"],
                         help="lmdb: <split>/lmdb databases; images: line images with a same-name .txt ground-truth file")
     parser.add_argument("--charset", default="charset2.txt", type=str,
                         help="Charset file, relative to --dataset_path. Must be the one used for training.")
